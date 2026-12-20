@@ -1,4 +1,4 @@
-FROM node:lts-alpine AS deps
+FROM node:24-alpine AS deps
 WORKDIR /workspace
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -11,7 +11,7 @@ COPY backend backend
 RUN pnpm --filter backend build \
     && pnpm --filter backend deploy --prod --legacy /opt/backend
 
-FROM node:lts-alpine AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /app
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 COPY --from=build --chown=appuser:appgroup /opt/backend ./
