@@ -12,7 +12,7 @@ project `postgresql-7iuy`, container `postgresql-7iuy-postgresql-1`) — **not**
 server. Same instance the `finops` app database lives on.
 
 ```sh
-ssh -i ~/.ssh/finops_vps_debug root@srv1115517.hstgr.cloud
+ssh -i ~/.ssh/vps_admin root@srv1115517.hstgr.cloud
 
 # Read the container's own superuser credentials (Hostinger-generated, random name/password —
 # do not hardcode them anywhere; read fresh each time).
