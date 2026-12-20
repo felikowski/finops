@@ -47,7 +47,18 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.PROD_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.PROD_SSH_HOST }}" >> ~/.ssh/known_hosts
+          # Pinned host keys instead of ssh-keyscan: a spoofed server fails the
+          # connection, and the VPS's fail2ban doesn't see 5 probe connections.
+          if [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Secret PROD_SSH_KNOWN_HOSTS is missing in this environment"
+            exit 1
+          fi
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  BatchMode yes\n' > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+        env:
+          KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
 
       - name: Copy prod compose file
         run: |
