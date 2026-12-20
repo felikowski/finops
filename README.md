@@ -191,12 +191,15 @@ Production deployment is a separate, manually-triggered promotion of a released 
    # append the resulting .pub file's contents to
    # root@<vps-host>:~/.ssh/authorized_keys
    ```
-3. Set these three secrets on the `staging` Environment (run locally — the private key should
+3. Set these four secrets on the `staging` Environment (run locally — the private key should
    never be pasted into a chat or ticket):
    ```bash
    gh secret set STAGING_SSH_HOST --env staging --body <vps-host>
    gh secret set STAGING_SSH_USER --env staging --body root
    gh secret set STAGING_SSH_PRIVATE_KEY --env staging < ~/.ssh/finops_ci_deploy
+   # Host keys, read on the VPS itself (not via ssh-keyscan, which trusts whatever answers):
+   ssh root@<vps-host> 'for f in /etc/ssh/ssh_host_{ed25519,ecdsa,rsa}_key.pub; do echo "<vps-host>,<vps-ipv4>,<vps-ipv6> $(cut -d" " -f1,2 $f)"; done' > /tmp/finops_known_hosts
+   gh secret set STAGING_SSH_KNOWN_HOSTS --env staging < /tmp/finops_known_hosts
    ```
 4. Add `https://finops-staging.srv1115517.hstgr.cloud` to the Auth0 SPA application's Allowed
    Callback/Logout/Web Origins (alongside the existing `localhost:4200` entries) — without this,
@@ -241,11 +244,14 @@ deploy job runs under the GitHub `production`
    # append the resulting .pub file's contents to
    # root@<vps-host>:~/.ssh/authorized_keys
    ```
-3. Set these three secrets on the `production` Environment:
+3. Set these four secrets on the `production` Environment:
    ```bash
    gh secret set PROD_SSH_HOST --env production --body <vps-host>
    gh secret set PROD_SSH_USER --env production --body root
    gh secret set PROD_SSH_PRIVATE_KEY --env production < ~/.ssh/finops_ci_deploy_prod
+   # Host keys, read on the VPS itself (not via ssh-keyscan, which trusts whatever answers):
+   ssh root@<vps-host> 'for f in /etc/ssh/ssh_host_{ed25519,ecdsa,rsa}_key.pub; do echo "<vps-host>,<vps-ipv4>,<vps-ipv6> $(cut -d" " -f1,2 $f)"; done' > /tmp/finops_known_hosts
+   gh secret set PROD_SSH_KNOWN_HOSTS --env production < /tmp/finops_known_hosts
    ```
 4. Add `https://finops.srv1115517.hstgr.cloud` to the Auth0 SPA application's Allowed
    Callback/Logout/Web Origins.
